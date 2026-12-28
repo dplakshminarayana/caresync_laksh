@@ -1,0 +1,16 @@
+{
+	"name": "adfcaresynclakshmiv2",
+	"properties": {
+		"trustModeClaimForMi": {
+			"value": "Disabled",
+			"editable": true,
+			"isExplicitlySet": false
+		}
+	},
+	"location": "eastus",
+	"identity": {
+		"type": "SystemAssigned",
+		"principalId": "50dab718-b30c-4cad-bde1-91cef6054457",
+		"tenantId": "22057b48-04e3-4cec-b65d-249e7ec2a304"
+	}
+}

@@ -28,7 +28,7 @@
 						"referenceName": "AzureSqlTable1",
 						"type": "DatasetReference"
 					},
-					"firstRowOnly": false
+					"firstRowOnly": true
 				}
 			},
 			{
@@ -114,7 +114,7 @@
 						"parameters": {
 							"container": "landing",
 							"folder": {
-								"value": "@concat(\n    activity('src_table_id').output.source_system,\n    '/',\n    activity('src_table_id').output.source_table_name,\n    '/',\n    variables('start_dt')\n)",
+								"value": "@concat(\n    activity('src_table_id').output.firstRow.source_system,\n    '/',\n    activity('src_table_id').output.firstRow.source_table_name,\n    '/',\n    variables('start_dt')\n   )",
 								"type": "Expression"
 							}
 						}

@@ -109,12 +109,12 @@
 				],
 				"outputs": [
 					{
-						"referenceName": "Parquet2",
+						"referenceName": "Parquet1",
 						"type": "DatasetReference",
 						"parameters": {
 							"container": "landing",
 							"folder": {
-								"value": "@concat(\n    activity('src_table_id').output.firstRow.source_system,\n    '/',\n    activity('src_table_id').output.firstRow.source_table_name,\n    '/',\n    variables('start_dt')\n   )",
+								"value": "@concat(\n    activity('src_table_id').output.firstRow.source_system,\n    '/',\n    activity('src_table_id').output.firstRow.source_table_name,\n    '/',\n    variables('start_dt')\n)",
 								"type": "Expression"
 							}
 						}

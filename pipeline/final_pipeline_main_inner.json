@@ -65,7 +65,7 @@
 								"source": {
 									"type": "AzureSqlSource",
 									"sqlReaderQuery": {
-										"value": "string(@item().value.table_id)",
+										"value": "@string(item().table_id)",
 										"type": "Expression"
 									},
 									"queryTimeout": "02:00:00",

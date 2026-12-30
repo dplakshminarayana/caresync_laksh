@@ -88,7 +88,7 @@
 							},
 							"userProperties": [],
 							"typeProperties": {
-								"variableName": "start",
+								"variableName": "start_dt",
 								"value": {
 									"value": "@formatDateTime(utcNow(),'yyyy-MM-dd_hh:mm:ss')",
 									"type": "Expression"
@@ -124,7 +124,7 @@
 								"source": {
 									"type": "PostgreSqlV2Source",
 									"query": {
-										"value": "Select * from public.@{activity('src_table_id').output.firstRow.source_table_name}\n",
+										"value": "Select * from public.@{activity('src_table_id').output.firstRow.source_table_name}",
 										"type": "Expression"
 									},
 									"queryTimeout": "02:00:00"
@@ -172,8 +172,17 @@
 				}
 			}
 		],
+		"parameters": {
+			"source_system": {
+				"type": "string",
+				"defaultValue": "neon_postgres"
+			}
+		},
 		"variables": {
 			"start": {
+				"type": "String"
+			},
+			"start_dt": {
 				"type": "String"
 			}
 		},

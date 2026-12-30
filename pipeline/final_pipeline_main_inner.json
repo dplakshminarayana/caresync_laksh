@@ -88,7 +88,7 @@
 							},
 							"userProperties": [],
 							"typeProperties": {
-								"variableName": "start_dt",
+								"variableName": "start",
 								"value": {
 									"value": "@formatDateTime(utcNow(),'yyyy-MM-dd_hh:mm:ss')",
 									"type": "Expression"
@@ -172,6 +172,11 @@
 				}
 			}
 		],
+		"variables": {
+			"start": {
+				"type": "String"
+			}
+		},
 		"annotations": []
 	}
 }

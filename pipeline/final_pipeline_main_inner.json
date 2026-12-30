@@ -3,48 +3,172 @@
 	"properties": {
 		"activities": [
 			{
-				"name": "Main",
-				"type": "ExecutePipeline",
+				"name": "lookup_metadata_table_id",
+				"type": "Lookup",
 				"dependsOn": [],
 				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
 					"secureInput": false
 				},
 				"userProperties": [],
 				"typeProperties": {
-					"pipeline": {
-						"referenceName": "src_to_silver_main",
-						"type": "PipelineReference"
+					"source": {
+						"type": "AzureSqlSource",
+						"sqlReaderQuery": {
+							"value": "Select table_id\nfrom ctrl.table_config\nwhere is_active = 1\nand source_system = '@{pipeline().parameters.source_system}'",
+							"type": "Expression"
+						},
+						"queryTimeout": "02:00:00",
+						"partitionOption": "None"
 					},
-					"waitOnCompletion": true
+					"dataset": {
+						"referenceName": "AzureSqlTable1",
+						"type": "DatasetReference"
+					},
+					"firstRowOnly": false
 				}
 			},
 			{
-				"name": "inner",
-				"type": "ExecutePipeline",
+				"name": "iterate_table_id",
+				"type": "ForEach",
 				"dependsOn": [
 					{
-						"activity": "Main",
+						"activity": "lookup_metadata_table_id",
 						"dependencyConditions": [
 							"Succeeded"
 						]
 					}
 				],
-				"policy": {
-					"secureInput": false
-				},
 				"userProperties": [],
 				"typeProperties": {
-					"pipeline": {
-						"referenceName": "src_silver_inner",
-						"type": "PipelineReference"
+					"items": {
+						"value": "@activity('lookup_metadata_table_id').output.value",
+						"type": "Expression"
 					},
-					"waitOnCompletion": true,
-					"parameters": {
-						"table_id": {
-							"value": "@activity('Main').output.value",
-							"type": "Expression"
+					"activities": [
+						{
+							"name": "src_table_id",
+							"type": "Lookup",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"source": {
+									"type": "AzureSqlSource",
+									"sqlReaderQuery": {
+										"value": "string(@item().value.table_id)",
+										"type": "Expression"
+									},
+									"queryTimeout": "02:00:00",
+									"partitionOption": "None"
+								},
+								"dataset": {
+									"referenceName": "AzureSqlTable1",
+									"type": "DatasetReference"
+								},
+								"firstRowOnly": true
+							}
+						},
+						{
+							"name": "start_date",
+							"type": "SetVariable",
+							"dependsOn": [],
+							"policy": {
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"variableName": "start_dt",
+								"value": {
+									"value": "@formatDateTime(utcNow(),'yyyy-MM-dd_hh:mm:ss')",
+									"type": "Expression"
+								}
+							}
+						},
+						{
+							"name": "Copy data_from_neon_postgres",
+							"type": "Copy",
+							"dependsOn": [
+								{
+									"activity": "src_table_id",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								},
+								{
+									"activity": "start_date",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"source": {
+									"type": "PostgreSqlV2Source",
+									"query": {
+										"value": "Select * from public.@{activity('src_table_id').output.firstRow.source_table_name}\n",
+										"type": "Expression"
+									},
+									"queryTimeout": "02:00:00"
+								},
+								"sink": {
+									"type": "ParquetSink",
+									"storeSettings": {
+										"type": "AzureBlobFSWriteSettings"
+									},
+									"formatSettings": {
+										"type": "ParquetWriteSettings"
+									}
+								},
+								"enableStaging": false,
+								"translator": {
+									"type": "TabularTranslator",
+									"typeConversion": true,
+									"typeConversionSettings": {
+										"allowDataTruncation": true,
+										"treatBooleanAsNumber": false
+									}
+								}
+							},
+							"inputs": [
+								{
+									"referenceName": "PostgreSqlTable1",
+									"type": "DatasetReference"
+								}
+							],
+							"outputs": [
+								{
+									"referenceName": "Parquet1",
+									"type": "DatasetReference",
+									"parameters": {
+										"container": "landing",
+										"folder": {
+											"value": "@concat(\n    activity('src_table_id').output.firstRow.source_system,\n    '/',\n    activity('src_table_id').output.firstRow.source_table_name,\n    '/',\n    variables('start_dt')\n)",
+											"type": "Expression"
+										}
+									}
+								}
+							]
 						}
-					}
+					]
 				}
 			}
 		],

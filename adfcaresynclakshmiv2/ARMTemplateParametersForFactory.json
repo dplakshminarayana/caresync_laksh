@@ -1,0 +1,36 @@
+{
+	"$schema": "https://schema.management.azure.com/schemas/2015-01-01/deploymentParameters.json#",
+	"contentVersion": "1.0.0.0",
+	"parameters": {
+		"factoryName": {
+			"value": "adfcaresynclakshmiv2"
+		},
+		"LS_adls_caresync_accountKey": {
+			"value": ""
+		},
+		"AzureSqlDatabase1_properties_typeProperties_server": {
+			"value": "caresync-metadata-server.database.windows.net"
+		},
+		"AzureSqlDatabase1_properties_typeProperties_database": {
+			"value": "caresync_metadata_db"
+		},
+		"AzureSqlDatabase1_properties_typeProperties_userName": {
+			"value": "caresync_admin"
+		},
+		"LS_adls_caresync_properties_typeProperties_url": {
+			"value": "https://storageacccaresynclaksh.dfs.core.windows.net/"
+		},
+		"LS_keyvault_caresync_properties_typeProperties_baseUrl": {
+			"value": "https://caresynckeyvaultLaksh.vault.azure.net/"
+		},
+		"LS_postgres_sql_caresync_properties_typeProperties_server": {
+			"value": "ep-rapid-tooth-br1imxae-pooler.c-6.ap-southeast-1.aws.neon.tech"
+		},
+		"LS_postgres_sql_caresync_properties_typeProperties_database": {
+			"value": "neondb"
+		},
+		"LS_postgres_sql_caresync_properties_typeProperties_username": {
+			"value": "neondb_owner"
+		}
+	}
+}

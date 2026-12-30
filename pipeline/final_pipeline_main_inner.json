@@ -50,35 +50,6 @@
 					},
 					"activities": [
 						{
-							"name": "src_table_id",
-							"type": "Lookup",
-							"dependsOn": [],
-							"policy": {
-								"timeout": "0.12:00:00",
-								"retry": 0,
-								"retryIntervalInSeconds": 30,
-								"secureOutput": false,
-								"secureInput": false
-							},
-							"userProperties": [],
-							"typeProperties": {
-								"source": {
-									"type": "AzureSqlSource",
-									"sqlReaderQuery": {
-										"value": "@string(item().table_id)",
-										"type": "Expression"
-									},
-									"queryTimeout": "02:00:00",
-									"partitionOption": "None"
-								},
-								"dataset": {
-									"referenceName": "AzureSqlTable1",
-									"type": "DatasetReference"
-								},
-								"firstRowOnly": true
-							}
-						},
-						{
 							"name": "start_date",
 							"type": "SetVariable",
 							"dependsOn": [],
@@ -100,13 +71,13 @@
 							"type": "Copy",
 							"dependsOn": [
 								{
-									"activity": "src_table_id",
+									"activity": "start_date",
 									"dependencyConditions": [
 										"Succeeded"
 									]
 								},
 								{
-									"activity": "start_date",
+									"activity": "src_table_id",
 									"dependencyConditions": [
 										"Succeeded"
 									]
@@ -167,6 +138,35 @@
 									}
 								}
 							]
+						},
+						{
+							"name": "src_table_id",
+							"type": "Lookup",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"source": {
+									"type": "AzureSqlSource",
+									"sqlReaderQuery": {
+										"value": "SELECT * FROM ctrl.table_config\nwhere table_id = @{item().table_id}",
+										"type": "Expression"
+									},
+									"queryTimeout": "02:00:00",
+									"partitionOption": "None"
+								},
+								"dataset": {
+									"referenceName": "AzureSqlTable1",
+									"type": "DatasetReference"
+								},
+								"firstRowOnly": true
+							}
 						}
 					]
 				}
@@ -183,6 +183,9 @@
 				"type": "String"
 			},
 			"start_dt": {
+				"type": "String"
+			},
+			"table_id": {
 				"type": "String"
 			}
 		},
